@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Formatting;
+using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Simplification;
 using Microsoft.CodeAnalysis.Text;
 
@@ -81,12 +82,30 @@ public sealed class ExplicitMidpointRoundingCodeFixProvider : CodeFixProvider
         var midpointRoundingTypeName = GetMidpointRoundingTypeName(semanticModel, invocation);
         var argument = SyntaxFactory.Argument(SyntaxFactory.ParseExpression($"{midpointRoundingTypeName}.{roundingModeName}"))
             .WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation);
-        if (invocation.ArgumentList.Arguments.Any(existingArgument => existingArgument.NameColon is not null))
+        var arguments = invocation.ArgumentList.Arguments;
+        var operation = semanticModel.GetOperation(invocation, cancellationToken) as IInvocationOperation;
+        var destinationArgument = operation?.Arguments
+            .FirstOrDefault(existingArgument => existingArgument.Parameter?.Name == "destination")?.Syntax as ArgumentSyntax;
+
+        if (arguments.Any(existingArgument => existingArgument.NameColon is not null))
         {
             argument = argument.WithNameColon(SyntaxFactory.NameColon("mode"));
+            // A positional destination would otherwise bind to the new mode parameter.
+            if (destinationArgument is not null && destinationArgument.NameColon is null)
+            {
+                arguments = arguments.Replace(destinationArgument,
+                    destinationArgument.WithNameColon(SyntaxFactory.NameColon("destination")));
+            }
+
+            arguments = arguments.Add(argument);
+        }
+        else
+        {
+            var insertionIndex = destinationArgument is null ? arguments.Count : arguments.IndexOf(destinationArgument);
+            arguments = arguments.Insert(insertionIndex, argument);
         }
 
-        var newArgumentList = invocation.ArgumentList.AddArguments(argument);
+        var newArgumentList = invocation.ArgumentList.WithArguments(arguments);
         var newInvocation = invocation.WithArgumentList(newArgumentList);
         var newRoot = root.ReplaceNode(invocation, newInvocation);
 

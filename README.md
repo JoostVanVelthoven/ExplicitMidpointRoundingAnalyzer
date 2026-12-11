@@ -2,8 +2,17 @@
 
 Roslyn analyzer that reports calls to `System.Math.Round`, `System.MathF.Round`,
 `System.Decimal.Round`, `System.Half.Round`, `System.Double.Round`, and
-`System.Single.Round`, and generic `System.Numerics.IFloatingPoint<TSelf>.Round`
+`System.Single.Round`, .NET 11's `System.Numerics.BFloat16.Round`,
+`System.Numerics.Decimal32.Round`, `System.Numerics.Decimal64.Round`,
+`System.Numerics.Decimal128.Round`, `Vector.Round`, `Vector2.Round`,
+`Vector3.Round`, `Vector4.Round`, `Vector64.Round`, `Vector128.Round`,
+`Vector256.Round`, `Vector512.Round`, `Tensor.Round`, `TensorPrimitives.Round`,
+and generic `System.Numerics.IFloatingPoint<TSelf>.Round`
 when the overload omits an explicit `MidpointRounding` argument.
+
+The vector methods belong to `System.Numerics` and `System.Runtime.Intrinsics`.
+Tensor methods belong to the optional `System.Numerics.Tensors` package; this
+analyzer does not require the application to reference that package.
 
 **`Math.Round(2.5)` returns `2`, even though many people expect `3`.**
 That implicit choice is easy for both developers and AI coding assistants to miss
@@ -59,6 +68,14 @@ decimal.Round(decimalValue);
 Half.Round(halfValue);
 double.Round(doubleValue);
 float.Round(floatValue);
+BFloat16.Round(bfloatValue);
+Decimal32.Round(decimal32Value);
+Decimal64.Round(decimal64Value);
+Decimal128.Round(decimal128Value);
+Vector2.Round(vector2Value);
+Vector128.Round(vector128Value);
+Tensor.Round(tensorSpan);
+TensorPrimitives.Round(source, destination);
 T.Round(genericValue);
 System.Math.Round(value, 2);
 ```
@@ -90,7 +107,19 @@ Math.Round(value, MidpointRounding.ToEven);
 Math.Round(value, MidpointRounding.AwayFromZero);
 ```
 
+For tensor overloads with a destination buffer, the fix inserts the rounding mode
+before the destination. Named arguments keep their existing evaluation order:
+
+```csharp
+TensorPrimitives.Round(source, destination);
+// becomes
+TensorPrimitives.Round(source, MidpointRounding.ToEven, destination);
+```
+
 ## Build 
+
+Building and running the tests requires the .NET 11 SDK. The analyzer and code fix
+target .NET Standard 2.0 for compatibility with supported Roslyn hosts.
 
 To create the NuGet package locally:
 
