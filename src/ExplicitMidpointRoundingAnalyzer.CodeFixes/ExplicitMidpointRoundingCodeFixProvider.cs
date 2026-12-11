@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -80,6 +81,11 @@ public sealed class ExplicitMidpointRoundingCodeFixProvider : CodeFixProvider
         var midpointRoundingTypeName = GetMidpointRoundingTypeName(semanticModel, invocation);
         var argument = SyntaxFactory.Argument(SyntaxFactory.ParseExpression($"{midpointRoundingTypeName}.{roundingModeName}"))
             .WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation);
+        if (invocation.ArgumentList.Arguments.Any(existingArgument => existingArgument.NameColon is not null))
+        {
+            argument = argument.WithNameColon(SyntaxFactory.NameColon("mode"));
+        }
+
         var newArgumentList = invocation.ArgumentList.AddArguments(argument);
         var newInvocation = invocation.WithArgumentList(newArgumentList);
         var newRoot = root.ReplaceNode(invocation, newInvocation);
