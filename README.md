@@ -2,7 +2,9 @@
 
 Roslyn analyzer that reports calls to `System.Math.Round`, `System.MathF.Round`,
 `System.Decimal.Round`, `System.Half.Round`, `System.Double.Round`, and
-`System.Single.Round`, and generic `System.Numerics.IFloatingPoint<TSelf>.Round`
+`System.Single.Round`, .NET 11's `System.Numerics.BFloat16.Round`,
+`System.Numerics.Decimal32.Round`, `System.Numerics.Decimal64.Round`,
+`System.Numerics.Decimal128.Round`, and generic `System.Numerics.IFloatingPoint<TSelf>.Round`
 when the overload omits an explicit `MidpointRounding` argument.
 
 **`Math.Round(2.5)` returns `2`, even though many people expect `3`.**
@@ -59,6 +61,10 @@ decimal.Round(decimalValue);
 Half.Round(halfValue);
 double.Round(doubleValue);
 float.Round(floatValue);
+BFloat16.Round(bfloatValue);
+Decimal32.Round(decimal32Value);
+Decimal64.Round(decimal64Value);
+Decimal128.Round(decimal128Value);
 T.Round(genericValue);
 System.Math.Round(value, 2);
 ```

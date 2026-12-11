@@ -39,6 +39,10 @@ public sealed class ExplicitMidpointRoundingAnalyzer : DiagnosticAnalyzer
             context.Compilation.GetTypeByMetadataName("System.Half"),
             context.Compilation.GetTypeByMetadataName("System.Double"),
             context.Compilation.GetTypeByMetadataName("System.Single"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.BFloat16"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal32"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal64"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal128"),
             context.Compilation.GetTypeByMetadataName("System.Numerics.IFloatingPoint`1"),
         }
         .Where(type => type is not null)
