@@ -43,6 +43,16 @@ public sealed class ExplicitMidpointRoundingAnalyzer : DiagnosticAnalyzer
             context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal32"),
             context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal64"),
             context.Compilation.GetTypeByMetadataName("System.Numerics.Decimal128"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Vector"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Vector2"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Vector3"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Vector4"),
+            context.Compilation.GetTypeByMetadataName("System.Runtime.Intrinsics.Vector64"),
+            context.Compilation.GetTypeByMetadataName("System.Runtime.Intrinsics.Vector128"),
+            context.Compilation.GetTypeByMetadataName("System.Runtime.Intrinsics.Vector256"),
+            context.Compilation.GetTypeByMetadataName("System.Runtime.Intrinsics.Vector512"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Tensors.Tensor"),
+            context.Compilation.GetTypeByMetadataName("System.Numerics.Tensors.TensorPrimitives"),
             context.Compilation.GetTypeByMetadataName("System.Numerics.IFloatingPoint`1"),
         }
         .Where(type => type is not null)
