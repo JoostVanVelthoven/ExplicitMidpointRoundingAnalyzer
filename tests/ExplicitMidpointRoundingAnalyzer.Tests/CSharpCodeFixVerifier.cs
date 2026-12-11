@@ -50,7 +50,10 @@ internal static class CSharpCodeFixVerifier<TAnalyzer, TCodeFix>
     {
         public Test()
         {
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+            ReferenceAssemblies = new ReferenceAssemblies(
+                "net11.0",
+                new PackageIdentity("Microsoft.NETCore.App.Ref", "11.0.0"),
+                System.IO.Path.Combine("ref", "net11.0"));
         }
     }
 }

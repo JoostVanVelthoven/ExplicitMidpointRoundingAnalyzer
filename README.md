@@ -92,6 +92,9 @@ Math.Round(value, MidpointRounding.AwayFromZero);
 
 ## Build 
 
+Building and running the tests requires the .NET 11 SDK. The analyzer and code fix
+target .NET Standard 2.0 for compatibility with supported Roslyn hosts.
+
 To create the NuGet package locally:
 
 ```bash
