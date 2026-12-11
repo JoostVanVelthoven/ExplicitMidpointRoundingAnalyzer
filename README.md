@@ -5,15 +5,17 @@ Roslyn analyzer that reports calls to `System.Math.Round`, `System.MathF.Round`,
 `System.Single.Round`, and generic `System.Numerics.IFloatingPoint<TSelf>.Round`
 when the overload omits an explicit `MidpointRounding` argument.
 
-`Math.Round` defaults to `MidpointRounding.ToEven`, which can be easy to miss in
-code reviews. This analyzer is intentionally neutral: it only requires the
-rounding mode to be stated explicitly.
+**`Math.Round(2.5)` returns `2`, even though many people expect `3`.**
+That implicit choice is easy for both developers and AI coding assistants to miss
+when writing or reviewing code. This analyzer requires an explicit
+`MidpointRounding` argument so the rounding policy is visible.
 
-## When this can go wrong
+## Problem scope
 
-The default `Math.Round` behavior is `MidpointRounding.ToEven`, also known as
-banker's rounding. That is a valid rounding strategy, but it can be surprising
-when the code looks like ordinary "round halves up" logic.
+In .NET,
+[`Math.Round` defaults to `MidpointRounding.ToEven`](https://learn.microsoft.com/en-us/dotnet/api/system.math.round):
+values exactly halfway between two results go to the nearest even result,
+also known as banker's rounding.
 
 ```csharp
 Math.Round(2.5); // 2, not 3
@@ -21,21 +23,29 @@ Math.Round(3.5); // 4
 Math.Round(4.5); // 4, not 5
 ```
 
-This is easy to overlook in user-facing or financial calculations:
+SQL Server uses a different default:
+[`ROUND` rounds midpoint values away from zero](https://learn.microsoft.com/en-us/sql/t-sql/functions/round-transact-sql).
 
-```csharp
-var displayedRating = Math.Round(rawRating);
-var invoiceLineTotal = Math.Round(quantity * unitPrice, 2);
-var taxAmount = Math.Round(netAmount * taxRate, 2);
+```sql
+SELECT ROUND(2.5, 0);  -- 3
+SELECT ROUND(-2.5, 0); -- -3
 ```
 
-If the intended policy is "round halves away from zero", the code should say so:
+Moving the same calculation between SQL Server and .NET can therefore change
+the result unless the rounding policy is explicit. A call such as
+`Math.Round(value, 2)` specifies the number of decimal places, but still leaves
+the midpoint rule implicit.
+
+If the intended policy is "round halves away from zero", as in SQL Server,
+the code should say so:
 
 ```csharp
-var displayedRating = Math.Round(rawRating, MidpointRounding.AwayFromZero);
 var invoiceLineTotal = Math.Round(quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
-var taxAmount = Math.Round(netAmount * taxRate, 2, MidpointRounding.AwayFromZero);
 ```
+
+Both `ToEven` and `AwayFromZero` are valid policies. The analyzer flags an omitted
+rounding mode; it does not decide which policy your application needs or validate
+the calculation itself.
 
 ## Rule
 
@@ -65,12 +75,6 @@ Half.Round(halfValue, MidpointRounding.ToEven);
 double.Round(value, MidpointRounding.ToEven);
 float.Round(floatValue, MidpointRounding.AwayFromZero);
 T.Round(genericValue, MidpointRounding.ToEven);
-```
-
-If the intended policy is banker's rounding, make that explicit too:
-
-```csharp
-var invoiceLineTotal = Math.Round(quantity * unitPrice, 2, MidpointRounding.ToEven);
 ```
 
 ## Code fix
