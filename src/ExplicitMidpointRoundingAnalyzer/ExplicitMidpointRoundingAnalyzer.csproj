@@ -31,9 +31,14 @@
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
-  <Target Name="BuildCodeFixProject" BeforeTargets="Pack" Condition="'$(NoBuild)' != 'true'">
+  <Target Name="BuildCodeFixProject" BeforeTargets="_GetPackageFiles" Condition="'$(NoBuild)' != 'true'">
+    <MSBuild Projects="..\ExplicitMidpointRoundingAnalyzer.CodeFixes\ExplicitMidpointRoundingAnalyzer.CodeFixes.csproj"
+             Targets="Restore"
+             Properties="Configuration=$(Configuration)" />
+    <!-- The analyzer has already been built by Pack. A separate build instance also
+         evaluates the NuGet imports created by the restore above. -->
     <MSBuild Projects="..\ExplicitMidpointRoundingAnalyzer.CodeFixes\ExplicitMidpointRoundingAnalyzer.CodeFixes.csproj"
              Targets="Build"
-             Properties="Configuration=$(Configuration)" />
+             Properties="Configuration=$(Configuration);BuildProjectReferences=false" />
   </Target>
 </Project>
