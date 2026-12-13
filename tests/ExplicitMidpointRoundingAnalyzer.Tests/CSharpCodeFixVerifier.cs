@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -50,7 +51,11 @@ internal static class CSharpCodeFixVerifier<TAnalyzer, TCodeFix>
     {
         public Test()
         {
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+            ReferenceAssemblies = new ReferenceAssemblies(
+                "net11.0",
+                new PackageIdentity("Microsoft.NETCore.App.Ref", "11.0.0"),
+                System.IO.Path.Combine("ref", "net11.0"))
+                .AddPackages(ImmutableArray.Create(new PackageIdentity("System.Numerics.Tensors", "11.0.0")));
         }
     }
 }
